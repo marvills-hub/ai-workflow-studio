@@ -1,0 +1,35 @@
+<div class="container">
+  <h1>AI Workflow Studio</h1>
+
+  <!-- Workflow Selection -->
+  <div class="workflow-list">
+    <button
+      *ngFor="let workflow of workflows"
+      [class.active]="selectedWorkflow === workflow"
+      (click)="selectWorkflow(workflow)"
+    >
+      {{ workflow }}
+    </button>
+  </div>
+
+  <!-- Prompt -->
+
+  <div class="prompt-section">
+    <label>Prompt</label>
+
+    <textarea rows="8" [(ngModel)]="prompt" placeholder="Type your prompt...">
+    </textarea>
+  </div>
+
+  <!-- Generate Button -->
+
+  <button class="generate-btn" (click)="generate()">Generate</button>
+
+  <!-- Response -->
+
+  <div class="response">
+    <h2>AI Response</h2>
+
+    <pre>{{ response }}</pre>
+  </div>
+</div>

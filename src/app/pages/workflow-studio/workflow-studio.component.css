@@ -1,0 +1,64 @@
+.container {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 24px;
+  font-family: Arial, sans-serif;
+}
+
+h1 {
+  margin-bottom: 24px;
+}
+
+.workflow-list {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.workflow-list button {
+  padding: 10px 16px;
+  border: 1px solid #ddd;
+  background: white;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.workflow-list button.active {
+  background: #1976d2;
+  color: white;
+}
+
+.prompt-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+textarea {
+  width: 100%;
+  padding: 12px;
+  resize: vertical;
+  font-size: 14px;
+}
+
+.generate-btn {
+  margin-top: 20px;
+  padding: 12px 20px;
+  background: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.response {
+  margin-top: 30px;
+  border: 1px solid #ddd;
+  padding: 20px;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+pre {
+  white-space: pre-wrap;
+}
