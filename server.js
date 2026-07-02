@@ -15,93 +15,151 @@ const client = new OpenAI({
   baseURL: "https://openrouter.ai/api/v1",
 });
 
+const MODELS = [
+  "openai/gpt-oss-120b:free",
+  "qwen/qwen2.5-7b-instruct:free",
+  "mistralai/mistral-small-3.2-24b-instruct:free",
+  "meta-llama/llama-3.1-8b-instruct:free",
+];
+
+async function askAI(messages) {
+  let lastError;
+
+  for (const model of MODELS) {
+    try {
+      const completion = await client.chat.completions.create({
+        model,
+        messages,
+        max_tokens: 500,
+      });
+
+      return {
+        model,
+        response: completion.choices[0].message.content,
+      };
+    } catch (err) {
+      console.log(`❌ ${model} failed`);
+      lastError = err;
+    }
+  }
+
+  throw lastError;
+}
+
+async function plannerAgent(prompt) {
+  return askAI([
+    {
+      role: "system",
+      content: `
+        You are a Construction Planning Agent.
+        Return markdown.
+        Include:
+        - Goal
+        - Required Information
+        - Tasks
+        - Risks
+      `,
+    },
+    {
+      role: "user",
+      content: prompt,
+    },
+  ]);
+}
+
+async function constructionAgent(plan) {
+  return askAI([
+    {
+      role: "system",
+      content: `
+        You are a Construction Estimation Agent.
+        Based on the project plan provide:
+        - Materials
+        - Equipment
+        - Labor
+        - Timeline
+        Clearly mention assumptions.
+      `,
+    },
+    {
+      role: "user",
+      content: plan,
+    },
+  ]);
+}
+
+async function reviewerAgent(report) {
+  return askAI([
+    {
+      role: "system",
+      content: `
+        You are a Senior Construction QA Agent.
+        Review the report.
+        Check:
+        - Missing details
+        - Safety
+        - Risks
+        - Better recommendations
+        Return a polished report.
+      `,
+    },
+    {
+      role: "user",
+      content: report,
+    },
+  ]);
+}
+
+function combine(plan, estimate, review) {
+  return `
+  # 📋 Project Plan
+  ${plan}
+  ---
+  # 🏗 Construction Report
+  ${estimate}
+  ---
+  # ✅ QA Review
+  ${review}
+  `;
+}
+
 app.post("/api/chat", async (req, res) => {
   try {
-    const { message, model } = req.body;
-
+    const { message } = req.body;
     if (!message) {
       return res.status(400).json({
-        error: "Message is required.",
+        success: false,
+        error: "Message is required",
       });
     }
-
-    const completion = await client.chat.completions.create({
-      // Default to a free model if none is provided
-      // model: model || "deepseek/deepseek-r1:free",
-      // model: "openai/gpt-oss-120b:free",
-      model: "nousresearch/hermes-3-llama-3.1-405b:free",
-      messages: [
-        {
-          role: "user",
-          content: message,
-        },
-      ],
-
-      // Keep the response small for testing
-      max_tokens: 300,
-    });
-
+    console.clear();
+    console.log("🚀 New Construction Workflow");
+    const plan = await plannerAgent(message);
+    console.log("✅ Planner:", plan.model);
+    const estimate = await constructionAgent(plan.response);
+    console.log("✅ Estimator:", estimate.model);
+    const review = await reviewerAgent(estimate.response);
+    console.log("✅ Reviewer:", review.model);
     res.json({
-      response: completion.choices[0].message.content,
+      success: true,
+      workflow: {
+        planner: plan.model,
+        estimator: estimate.model,
+        reviewer: review.model,
+      },
+      response: combine(plan.response, estimate.response, review.response),
     });
   } catch (err) {
-    console.error("OpenRouter Error:");
     console.error(err);
 
-    res.status(err.status || 500).json({
+    res.status(500).json({
+      success: false,
       error: err.message,
-      details: err.error ?? null,
     });
   }
 });
 
-const PORT = 3000;
-
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
+  console.log(`🚀 AI Workflow Server running on ${PORT}`);
 });
-
-// Do not Delete: thisis working js code for claude API
-// import express from "express";
-// import cors from "cors";
-// import dotenv from "dotenv";
-// import Anthropic from "@anthropic-ai/sdk";
-
-// dotenv.config();
-
-// const app = express();
-
-// app.use(cors());
-// app.use(express.json());
-
-// const anthropic = new Anthropic({
-//   apiKey: process.env.ANTHROPIC_API_KEY,
-// });
-
-// app.post("/api/chat", async (req, res) => {
-//   try {
-//     const { message } = req.body;
-
-//     const response = await anthropic.messages.create({
-//       model: "claude-sonnet-4-20250514",
-//       max_tokens: 500,
-//       messages: [
-//         {
-//           role: "user",
-//           content: message,
-//         },
-//       ],
-//     });
-
-//     res.json(response);
-//   } catch (err) {
-//     console.error(err);
-//     res.status(500).json({
-//       error: "Something went wrong",
-//     });
-//   }
-// });
-
-// app.listen(3000, () => {
-//   console.log("Server running on port 3000");
-// });

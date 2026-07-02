@@ -1,5 +1,5 @@
 <div class="container">
-  <h1>AI Workflow Studio</h1>
+  <h1>🤖 AI Workflow Studio</h1>
 
   <!-- Workflow Selection -->
   <div class="workflow-list">
@@ -7,28 +7,49 @@
       *ngFor="let workflow of workflows"
       [class.active]="selectedWorkflow === workflow"
       (click)="selectWorkflow(workflow)"
+      [disabled]="loading"
     >
       {{ workflow }}
     </button>
   </div>
 
   <!-- Prompt -->
-
   <div class="prompt-section">
     <label>Prompt</label>
 
-    <textarea rows="8" [(ngModel)]="prompt" placeholder="Type your prompt...">
-    </textarea>
+    <textarea
+      rows="8"
+      [(ngModel)]="prompt"
+      [disabled]="loading"
+      placeholder="Describe your construction project..."
+    ></textarea>
   </div>
 
-  <!-- Generate Button -->
+  <!-- Generate -->
+  <button
+    class="generate-btn"
+    (click)="generate()"
+    [disabled]="loading || !prompt"
+  >
+    {{ loading ? "Running AI Workflow..." : "Generate Workflow" }}
+  </button>
 
-  <button class="generate-btn" (click)="generate()">Generate</button>
+  <!-- SIMPLE LOADING STATE (FIXED) -->
+  <div class="workflow-progress" *ngIf="loading">
+    <h2>⚙️ Working...</h2>
+
+    <div class="step running">
+      <div class="icon">🟡</div>
+      <div class="content">
+        <strong>Please wait</strong>
+        <p>AI is generating your construction plan...</p>
+      </div>
+    </div>
+  </div>
 
   <!-- Response -->
-
-  <div class="response">
-    <h2>AI Response</h2>
+  <div class="response" *ngIf="response">
+    <h2>📄 Final Report</h2>
 
     <pre>{{ response }}</pre>
   </div>
